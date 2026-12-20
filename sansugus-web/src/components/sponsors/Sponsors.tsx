@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 /** Si la base de datos no responde, se muestran los patrocinadores de siempre */
 const FALLBACK: Sponsor[] = [
-  { id: -1, name: 'Dos Puntos Real Estate', logoUrl: '/resources/img/sponsors/dospuntos.png', webUrl: 'https://www.2puntos.es', monochrome: true },
+  { id: -1, name: 'Dos Puntos Real Estate', logoUrl: '/resources/img/sponsors/dospuntos.webp', webUrl: 'https://www.2puntos.es', monochrome: true },
   { id: -2, name: 'Ascensores Insanz', logoUrl: '/resources/img/sponsors/insanz.svg', webUrl: 'https://ascensoresinsanz.wordpress.com/', monochrome: true },
 ]
 

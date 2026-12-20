@@ -1,6 +1,6 @@
 import PlayerStats from './PlayerStats'
 import { playerData } from '../types'
-import nullPlayer from '../../img/player.png'
+import nullPlayer from '../../img/player.webp'
 import { getPlayerPhotos } from '../../rendering/players_img';
 import { ReactNode, useEffect, useState } from 'react';
 

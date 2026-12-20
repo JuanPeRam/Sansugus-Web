@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { playerData } from '../types'
 import { getPlayerPhotos } from '@/rendering/players_img'
-import nullPlayer from '../../img/player.png'
+import nullPlayer from '../../img/player.webp'
 
 const Stat: React.FC<{ label: string, value: any }> = ({ label, value }) => (
   <div className='flex flex-col items-center bg-black/40 px-0.5 py-1.5 sm:px-2 sm:py-2'>
