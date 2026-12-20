@@ -57,6 +57,8 @@ type matchPlayerInfo = {
     Dorsal:number,
     /** Camiseta con el dorsal subida desde el panel para la temporada del partido */
     Camiseta?:string,
+    /** Si se puede usar la camiseta antigua que viene con la web (solo temporadas anteriores al panel) */
+    CamisetaHistorica?:boolean,
 }
 
 export type {circleStats,progressBarParams,playerData,matchData,matchPlayerInfo,gameStatus}

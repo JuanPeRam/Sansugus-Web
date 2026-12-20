@@ -96,7 +96,7 @@ export async function fetchMatch(id: number): Promise<matchData | undefined> {
 type ActaRow = {
     jugador_id: number, titular: boolean, posicion: string | null, goles: number, asistencias: number,
     amarillas: number, rojas: number, mvp: boolean, dorsal: number | null,
-    partidos: { temporada_id: number } | null,
+    partidos: { temporada_id: number, temporadas: { activa: boolean } | null } | null,
     jugadores: {
         nombre: string, alias: string | null,
         jugador_temporada: { temporada_id: number, dorsal_url: string | null }[] | null
@@ -107,17 +107,26 @@ type ActaRow = {
  * Acta del partido en una sola petición: la temporada del partido y las camisetas
  * subidas desde el panel (jugador_temporada.dorsal_url) vienen embebidas. Antes eran
  * tres consultas encadenadas (acta → temporada del partido → camisetas).
+ *
+ * Las camisetas que vienen con la web (public/resources/img/shirts) son de temporadas
+ * pasadas: solo se usan en temporadas anteriores al panel, es decir, si la temporada
+ * no está activa y nadie del acta tiene camiseta subida. En la temporada activa (o en
+ * cualquiera con camisetas subidas) un jugador sin camiseta subida lleva la de repuesto
+ * con su dorsal, nunca la de otro año.
  */
 export async function fetchActa(matchId: number): Promise<matchPlayerInfo[]> {
     const rows = unwrap<ActaRow[]>(
         await db.from('actas')
             .select('jugador_id,titular,posicion,goles,asistencias,amarillas,rojas,mvp,dorsal,'
-                + 'partidos!inner(temporada_id),jugadores!inner(nombre,alias,jugador_temporada(temporada_id,dorsal_url))')
+                + 'partidos!inner(temporada_id,temporadas!inner(activa)),jugadores!inner(nombre,alias,jugador_temporada(temporada_id,dorsal_url))')
             .eq('partido_id', matchId)
     )
+    const shirtOf = (r: ActaRow) =>
+        r.jugadores?.jugador_temporada?.find(jt => jt.temporada_id === r.partidos?.temporada_id)?.dorsal_url ?? undefined
+    const activeSeason = rows.some(r => r.partidos?.temporadas?.activa)
+    const legacyShirts = !activeSeason && !rows.some(r => shirtOf(r))
     return rows.map(r => {
-        const seasonId = r.partidos?.temporada_id
-        const shirt = r.jugadores?.jugador_temporada?.find(jt => jt.temporada_id === seasonId)?.dorsal_url
+        const shirt = shirtOf(r)
         return {
             ID_Partido: String(matchId),
             Jugador: r.jugadores?.nombre ?? '',
@@ -130,7 +139,8 @@ export async function fetchActa(matchId: number): Promise<matchPlayerInfo[]> {
             MVP: r.mvp,
             Alias: r.jugadores?.alias ?? '',
             Dorsal: r.dorsal ?? 0,
-            Camiseta: shirt ?? undefined,
+            Camiseta: shirt,
+            CamisetaHistorica: legacyShirts,
         }
     })
 }

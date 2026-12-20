@@ -50,21 +50,24 @@ const LOAD_TIMEOUT_MS = 7000
 /**
  * Camiseta de un jugador con tres estados: cargando (silueta animada), imagen real
  * y camiseta de repuesto. Primero se usa la subida desde el panel para la temporada
- * (`uploaded`) y después la que viene con la web. Si la imagen falla, no existe o
- * tarda demasiado, se prueba la siguiente y, al final, la de repuesto: nunca se
- * queda cargando indefinidamente.
+ * (`uploaded`). La que viene con la web es de temporadas pasadas, así que solo se
+ * prueba si `legacy` lo permite (partidos anteriores al panel). Si la imagen falla o
+ * no existe se prueba la siguiente y, al final, la de repuesto con el dorsal.
+ * Si tarda demasiado se muestra la de repuesto mientras tanto, pero la imagen sigue
+ * cargando y la sustituye en cuanto llega: un retraso nunca cambia la camiseta de
+ * esta temporada por la de otra.
  */
-export function PlayerShirt({ player, alias, number, uploaded, className }: { player: string; alias: string; number: number | null; uploaded?: string; className?: string }) {
-  const sources = [uploaded, getShirtImage(player)].filter((s): s is string => !!s)
+export function PlayerShirt({ player, alias, number, uploaded, legacy = false, className }: { player: string; alias: string; number: number | null; uploaded?: string; legacy?: boolean; className?: string }) {
+  const sources = [uploaded, legacy ? getShirtImage(player) : undefined].filter((s): s is string => !!s)
   const [attempt, setAttempt] = useState(0)
   const src = sources[attempt]
-  const [status, setStatus] = useState<'loading' | 'ok' | 'error'>(src ? 'loading' : 'error')
+  const [status, setStatus] = useState<'loading' | 'slow' | 'ok' | 'error'>(src ? 'loading' : 'error')
 
-  useEffect(() => setAttempt(0), [uploaded, player])
+  useEffect(() => setAttempt(0), [uploaded, player, legacy])
   useEffect(() => {
     setStatus(src ? 'loading' : 'error')
     if (!src) return
-    const t = window.setTimeout(() => setStatus((s) => (s === 'loading' ? 'error' : s)), LOAD_TIMEOUT_MS)
+    const t = window.setTimeout(() => setStatus((s) => (s === 'loading' ? 'slow' : s)), LOAD_TIMEOUT_MS)
     return () => window.clearTimeout(t)
   }, [src])
   // Si una imagen falla, se pasa a la siguiente (la última da paso a la de repuesto)
@@ -73,7 +76,8 @@ export function PlayerShirt({ player, alias, number, uploaded, className }: { pl
   }, [status, attempt, sources.length])
 
   const label = alias || player.split(' ')[0]
-  if (status === 'error') return <FallbackShirt name={label} number={number} className={className} />
+  const fallback = <FallbackShirt name={label} number={number} className={className} />
+  if (status === 'error' || !src) return fallback
   return (
     <span className={cn('relative block', className)} style={{ aspectRatio: '200 / 224' }}>
       {status === 'loading' && (
@@ -81,6 +85,7 @@ export function PlayerShirt({ player, alias, number, uploaded, className }: { pl
           <path d="M62 8 L84 3 Q100 20 116 3 L138 8 L192 40 L174 90 L150 76 L150 218 L50 218 L50 76 L26 90 L8 40 Z" fill="rgba(255,255,255,.08)" />
         </svg>
       )}
+      {status === 'slow' && <FallbackShirt name={label} number={number} className="absolute inset-0 h-full w-full" />}
       <img
         src={src}
         alt={`Camiseta de ${label}`}
