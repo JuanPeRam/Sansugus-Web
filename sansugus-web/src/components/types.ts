@@ -62,13 +62,3 @@ type matchPlayerInfo = {
 }
 
 export type {circleStats,progressBarParams,playerData,matchData,matchPlayerInfo,gameStatus}
-
-export const emojis = {
-    "Goals":"⚽",
-    "Assists":"🅰",
-    "Yellow":"🟨",
-    "Red":"🟥",
-    "MVP":"⭐"
-}
-
-
