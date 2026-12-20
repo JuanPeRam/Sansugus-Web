@@ -39,7 +39,20 @@ const imagePaths: { [key: string]: string } = {
     "Cervecería La Cala":"CerveceriaCala.webp",
     "Bayern Meister":"BayernMeister.webp",
     "Dep. Cinco Estrellas":"Deportivo5Estrellas.webp",
-    "Cervecería la Cala":"CerveceriaLaCala.webp"
+    "Cervecería la Cala":"CerveceriaLaCala.webp",
+    // Liga F7 Moral 26/27 · División 2 (escudos de ligamoralzarzal.com)
+    "Internacionales CF":"Internacionales.webp",
+    "Los Demonys":"Demonys.webp",
+    "DC Real Estate":"DCRealEstate.webp",
+    "Minabo de Zagreb":"MinaboZagreb.webp",
+    "Tripi Taka":"TripiTaka.webp",
+    "Ojos-Albos City":"OjosAlbos.webp",
+    "Macgregor F.C":"Macgregor.webp",
+    "Caimanes CF":"Caimanes.webp",
+    "Fimosis Gang":"FimosisGang.webp",
+    "Mortadelos FC":"Mortadelos.webp",
+    "AC Frío":"ACFrio.webp",
+    "Negreiras FC":"Negreiras.webp"
   };
   
   const teams_img: { [key: string]: string } = {};
