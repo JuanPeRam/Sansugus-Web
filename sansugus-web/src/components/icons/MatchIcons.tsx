@@ -13,40 +13,49 @@ type IconProps = { className?: string; title?: string }
 const svgProps = (title?: string) =>
   title ? { role: 'img' as const, 'aria-label': title } : { 'aria-hidden': true as const }
 
-/** Gol: balón con el pentágono central naranja, costuras finas y paneles grises en el borde */
+/** Gol: balón con el pentágono central naranja y una estela de velocidad */
 export function GoalGlyph({ className, title }: IconProps) {
   const id = useId().replace(/:/g, '')
   return (
     <svg viewBox="0 0 24 24" className={cn('h-[1.15em] w-[1.15em] shrink-0', className)} {...svgProps(title)}>
       <defs>
-        <clipPath id={`gc${id}`}><circle cx="12" cy="12" r="9.5" /></clipPath>
+        <radialGradient id={`gb${id}`} cx="0.38" cy="0.32" r="0.75">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.7" stopColor="#ececec" />
+          <stop offset="1" stopColor="#bdbdbd" />
+        </radialGradient>
       </defs>
-      <circle cx="12" cy="12" r="9.5" fill="#fff" />
-      <g clipPath={`url(#gc${id})`}>
-        {/* costuras del pentágono central hacia los paneles del borde */}
-        <path d="M12 8.2V4.2M15.6 10.8l3.8-1.2M14.2 15l2.4 3.2M9.8 15l-2.4 3.2M8.4 10.8l-3.8-1.2" stroke="#9a9a9a" strokeWidth="0.9" strokeLinecap="round" />
-        {/* paneles del borde */}
-        <path
-          d="M9.4 2.4L12 4.2l2.6-1.8-.6-1.6h-3.4z M20.6 7.4l-1.2 2.2.4 3.1 2.6.6.2-4.4z M3.4 7.4l1.2 2.2-.4 3.1-2.6.6-.2-4.4z M18.2 20.8l-1.6-2.6-3 .1-.8 2.9 3.6 1.4z M5.8 20.8l1.6-2.6 3 .1.8 2.9-3.6 1.4z"
-          fill="#b9b9b9"
-        />
-      </g>
-      <path d="M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" fill="#E37F0C" />
-      <circle cx="12" cy="12" r="9.5" fill="none" stroke="#d6d6d6" strokeWidth="0.8" />
+      {/* estela */}
+      <path d="M1.5 9.5h4.2M0.8 13h3.6M1.8 16.5h3.4" stroke="#E37F0C" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="14" cy="13" r="8.6" fill={`url(#gb${id})`} stroke="#111" strokeWidth="1.3" />
+      {/* pentágono central y paneles */}
+      <path d="M14 9.6l3.1 2.25-1.18 3.65h-3.84l-1.18-3.65z" fill="#E37F0C" stroke="#111" strokeWidth="0.9" strokeLinejoin="round" />
+      <path
+        d="M14 9.6V5.6M17.1 11.85l3.7-1.2M15.92 15.5l2.3 3.2M12.08 15.5l-2.3 3.2M10.9 11.85l-3.7-1.2"
+        stroke="#111" strokeWidth="1" strokeLinecap="round"
+      />
+      <path d="M12 4.6l2-1 2 1-.3 1.3h-3.4z M20 8.2l1.5 1.4.2 2.2-1.1.4-1.2-2.8z M8 8.2l-1.5 1.4-.2 2.2 1.1.4 1.2-2.8z M17.6 20.2l1.9-1 .1-1.5-1.3-.3-1.6 2.3z M10.4 20.2l-1.9-1-.1-1.5 1.3-.3 1.6 2.3z" fill="#111" />
     </svg>
   )
 }
 
-/** Asistencia: balón pequeño y la flecha curva del pase que sale de él */
+/** Asistencia: botín del club (suela y tacos naranjas) y la trayectoria curva del pase */
 export function AssistGlyph({ className, title }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={cn('h-[1.15em] w-[1.15em] shrink-0', className)} {...svgProps(title)}>
-      <path d="M8.6 15.2C10 10 13.6 7.4 18.4 7.2" fill="none" stroke="#E37F0C" strokeWidth="3.2" strokeLinecap="round" />
-      <path d="M15 3.4l4.6 3.8-4.4 4" fill="none" stroke="#E37F0C" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      {/* balón */}
-      <circle cx="6.6" cy="18" r="4.6" fill="#fff" />
-      <path d="M6.6 16.1l1.8 1.3-.7 2.1H5.5l-.7-2.1z" fill="#E37F0C" />
-      <path d="M6.6 16.1v-2.2M8.4 17.4l2.1-.7M7.7 19.5l1.3 1.8M5.5 19.5l-1.3 1.8M4.8 17.4l-2.1-.7" stroke="#9a9a9a" strokeWidth="0.7" strokeLinecap="round" />
+      {/* trayectoria del pase */}
+      <path d="M14.2 11.4C15.4 7 18 4.6 21.6 4.2" fill="none" stroke="#E37F0C" strokeWidth="1.9" strokeLinecap="round" strokeDasharray="0.1 3" />
+      <path d="M18.6 2.4l3.3 1.8-1.9 3.2" fill="none" stroke="#E37F0C" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      {/* botín: caña, empeine y puntera hacia la derecha */}
+      <path
+        d="M2.6 8.2h4.6l2.2 3.4 4.4 1.1c1.8.4 3 1.7 3 3.3v.6H1.6V9.3c0-.6.4-1.1 1-1.1z"
+        fill="#fff" stroke="#111" strokeWidth="1.1" strokeLinejoin="round"
+      />
+      <path d="M8.2 10.6l-1.3.9M9.6 12.2l-1.2 1M11.3 12.6l-.9 1.1" stroke="#111" strokeWidth="1.1" strokeLinecap="round" />
+      <path d="M1.6 8.9h5.3" stroke="#111" strokeWidth="1.1" />
+      {/* suela y tacos */}
+      <path d="M1.2 16.4h16.2v1.2c0 .7-.6 1.3-1.3 1.3H2.5c-.7 0-1.3-.6-1.3-1.3z" fill="#E37F0C" stroke="#111" strokeWidth="0.9" />
+      <path d="M3.4 19v1.6M7 19v1.6M10.6 19v1.6M14.2 19v1.6" stroke="#E37F0C" strokeWidth="1.9" strokeLinecap="round" />
     </svg>
   )
 }
