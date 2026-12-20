@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { getShirtImage } from '@/rendering/shirts_img'
+import { mediaUrl } from '@/lib/media'
 
 /**
  * Camiseta de repuesto, en el estilo de las reales: naranja con el nombre y el
@@ -58,7 +59,8 @@ const LOAD_TIMEOUT_MS = 7000
  * esta temporada por la de otra.
  */
 export function PlayerShirt({ player, alias, number, uploaded, legacy = false, className }: { player: string; alias: string; number: number | null; uploaded?: string; legacy?: boolean; className?: string }) {
-  const sources = [uploaded, legacy ? getShirtImage(player) : undefined].filter((s): s is string => !!s)
+  // La subida se pide primero desde el propio dominio (/media) y, si falla, desde Supabase
+  const sources = [...new Set([mediaUrl(uploaded), uploaded, legacy ? getShirtImage(player) : undefined])].filter((s): s is string => !!s)
   const [attempt, setAttempt] = useState(0)
   const src = sources[attempt]
   const [status, setStatus] = useState<'loading' | 'slow' | 'ok' | 'error'>(src ? 'loading' : 'error')

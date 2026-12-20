@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { mediaUrl } from '@/lib/media'
 import { matchData, matchPlayerInfo, playerData } from '@/components/types'
 import { Game } from '@/types/games'
 
@@ -281,5 +282,5 @@ export async function fetchSponsors(): Promise<Sponsor[]> {
             .order('orden', { ascending: true })
             .order('id', { ascending: true })
     )
-    return rows.map(r => ({ id: r.id, name: r.nombre, logoUrl: r.logo_url, webUrl: r.web_url, monochrome: r.monocromo }))
+    return rows.map(r => ({ id: r.id, name: r.nombre, logoUrl: mediaUrl(r.logo_url), webUrl: r.web_url, monochrome: r.monocromo }))
 }
